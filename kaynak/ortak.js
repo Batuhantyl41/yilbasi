@@ -40,9 +40,16 @@
     return hepsi.filter(Boolean);
   }
 
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   let ctx;
-  const sesAc = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; };
-  const kabuk = m => parent.postMessage(m, '*');
+  const sesAc = () => { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); return ctx; };
+  // Müzik dokunuş anında başlamalı, mesajla gecikirse telefon izin vermeyebilir. Dosyadan açılınca mesaja döner.
+  const kabuk = m => {
+    if (m === 'muzik-baslat') try { parent.YB_MUZIK.baslat(); return; } catch {}
+    parent.postMessage(m, '*');
+  };
+  const uyandir = () => { try { sesAc(); } catch {} try { parent.YB_MUZIK.uyandir(); } catch {} };
+  for (const o of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(o, uyandir, { capture: true, passive: true });
   const nota = (hz, bas = 0, sure = .2, guc = .12, tur = 'triangle') => {
     try {
       sesAc();

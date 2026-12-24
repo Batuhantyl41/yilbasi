@@ -12,9 +12,11 @@
   const YEREL = location.protocol === 'file:';
 
   /* ---------- Ses motoru ---------- */
+  // iPhone sessiz moddayken de ses gelsin (destekleyen iOS sürümlerinde)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
   let ctx, M;
   function motor() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return M; }
+    if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); return M; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     const g = v => { const n = ctx.createGain(); n.gain.value = v; return n; };
     const f = (tur, hz) => { const n = ctx.createBiquadFilter(); n.type = tur; n.frequency.value = hz; return n; };
@@ -152,7 +154,7 @@
     const s = simdi();
     if (s.beste) {
       kasetCal();
-      setTimeout(() => { if (ctx.state !== 'running' && calmali) { kasetDur(); kaset.konum = 0; calmali = false; ekran(); } }, 700); // tarayıcı dokunuş istiyor
+      setTimeout(() => { if (ctx.state !== 'running' && calmali) { kasetDur(); kaset.konum = 0; calmali = false; ekran(); } }, 2500); // tarayıcı dokunuş istiyor
     } else {
       if (s.graf) motor();
       el().play().catch(e => { if (e.name === 'NotAllowedError') { calmali = false; ekran(); } });
@@ -418,6 +420,10 @@
   if ('mediaSession' in navigator) for (const [k, f] of [['play', cal], ['pause', dur], ['nexttrack', ileri], ['previoustrack', geri]]) try { navigator.mediaSession.setActionHandler(k, f); } catch {}
 
   /* ---------- Sayfalarla konuşma ---------- */
+  /* Telefonlar sesi yalnızca dokunuş anında açar. Sayfalar bu yüzden buraya doğrudan ulaşır. */
+  const uyandir = () => { if (!ctx || ctx.state !== 'running') motor(); };
+  for (const o of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(o, uyandir, { capture: true, passive: true });
+  window.YB_MUZIK = { uyandir, baslat: () => { if (!calmali) cal(); } };
   addEventListener('message', e => {
     if (e.source !== $('sahne').contentWindow) return;
     if (e.data === 'muzik-baslat' && !calmali) cal();
