@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2a0a4a">
+<title>Çan ritmi</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<script src="../kaynak/aslan.js"></script>
+<style>
+/* Tema: neon gece */
+body{height:100vh;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#12032b,#3b0b5e 58%,#0b0220 58%)}
+body::before{content:"";position:fixed;left:-50%;right:-50%;top:58%;bottom:-40%;background:repeating-linear-gradient(90deg,#ff3fb455 0 2px,transparent 2px 70px),repeating-linear-gradient(#ff3fb455 0 2px,transparent 2px 44px);transform:perspective(320px) rotateX(58deg);transform-origin:50% 0}
+.oyun{flex:1;width:100%;max-width:720px;display:flex;flex-direction:column;min-height:0;padding-bottom:16px}
+h1{color:#ffe9fb;text-shadow:0 0 8px #ff3fb4,0 0 26px #ff3fb4}
+.bas{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:10px}
+.skor{font-size:1.05rem}.skor b{color:#5ff2ff;font:700 1.7rem var(--el)}
+.alan{position:relative;flex:1;min-height:300px;margin-top:12px;border-radius:20px;overflow:hidden;border:2px solid #5ff2ff;box-shadow:0 0 26px #5ff2ff66;background:#0a0220d9}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.perde{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:rgba(10,2,32,.78)}
+.perde h2{font-size:2.2rem}.perde p{max-width:38ch;margin:12px 0 20px}
+.dugme{background:#5ff2ff;color:#12032b}
+</style>
+</head>
+<body>
+<header class="ust" style="position:relative"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <div class="bas"><h1>Çan ritmi</h1><p class="skor">Seri <b id="seri">0</b>, tutan <b id="yuzde">0</b>%</p></div>
+  <div class="alan" id="alan"><canvas id="c" aria-label="Düşen notaları çizgide yakalama oyunu"></canvas>
+    <div class="perde" id="perde"><h2 id="pb">Şarkıyı sen çal!</h2><p id="py">Çan çizgiye gelince o sütuna dokun. Klavyede D, F, J, K. Doğru basarsan ezgi senin elinden çıkar.</p><button class="dugme" id="basla" type="button">Başla</button></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), c = $('c'), x = c.getContext('2d'), HEDEF = YB.A.ritimHedef || 60;
+const RENK = ['#ff3fb4', '#ffd166', '#5ff2ff', '#8dff8a'], HZ = { G3: 392, C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 }, KOL = { C: 0, D: 1, E: 2, F: 3, G: 3, G3: 0 };
+const EZGI = 'E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4 F1 F1 F1 F1 F1 E1 E2 E1 D1 D1 E1 D2 G2 E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4 F1 F1 F1 F1 F1 E1 E2 G1 G1 F1 D1 C4'.split(' ');
+const AKOR = [131, 131, 131, 131, 175, 131, 147, 196, 131, 131, 131, 131, 175, 131, 196, 131], V = .4, DUS = 1.7, PAY = .17;
+let G, Y, t, notalar = [], iz = [0, 0, 0, 0], kivilcim = [], yazi = null, oynuyor = false, kazandi = false, seri, tuttu, son, vurus;
+function boy() { const o = Math.min(devicePixelRatio || 1, 2), r = $('alan').getBoundingClientRect(); G = r.width - 4; Y = r.height - 4; c.width = G * o; c.height = Y * o; x.setTransform(o, 0, 0, o, 0, 0); ciz(); }
+const can = hz => [[1, .13], [2, .05], [3.01, .025]].forEach(([k, g]) => YB.nota(hz * k, 0, 1, g, 'sine'));
+function ciz() {
+  const w = G / 4, L = Y - 74; x.clearRect(0, 0, G, Y);
+  for (let i = 0; i < 4; i++) {
+    const g = x.createLinearGradient(0, 0, 0, Y); g.addColorStop(0, 'transparent'); g.addColorStop(1, RENK[i] + (iz[i] > 0 ? '88' : '2a')); x.fillStyle = g; x.fillRect(i * w, 0, w, Y);
+    x.strokeStyle = RENK[i]; x.lineWidth = 4; x.beginPath(); x.arc((i + .5) * w, L, 29, 0, 7); x.stroke(); x.fillStyle = RENK[i]; x.font = '700 17px Karla'; x.textAlign = 'center'; x.fillText('DFJK'[i], (i + .5) * w, L + 53);
+  }
+  x.fillStyle = '#ffffff33'; x.fillRect(0, L - 1, G, 2);
+  for (const n of notalar) {
+    if (n.d) continue; const y = L - (n.t - t) / DUS * L; if (y < -40 || y > Y + 40) continue;
+    x.save(); x.translate((n.k + .5) * w, y); x.shadowColor = RENK[n.k]; x.shadowBlur = 18; x.fillStyle = RENK[n.k]; x.beginPath(); x.moveTo(-22, 14); x.quadraticCurveTo(-14, 8, -14, -6); x.quadraticCurveTo(-12, -22, 0, -22); x.quadraticCurveTo(12, -22, 14, -6); x.quadraticCurveTo(14, 8, 22, 14); x.closePath(); x.fill(); x.beginPath(); x.arc(0, 18, 5, 0, 7); x.fill(); x.restore();
+  }
+  for (const k of kivilcim) { x.globalAlpha = Math.max(0, k.o); x.fillStyle = k.r; x.fillRect(k.x, k.y, 5, 5); } x.globalAlpha = 1;
+  if (yazi) { x.globalAlpha = Math.max(0, yazi.o); x.fillStyle = '#fff'; x.font = '700 34px Lobster'; x.textAlign = 'center'; x.fillText(yazi.s, G / 2, Y * .42); x.globalAlpha = 1; }
+}
+function bas(k) {
+  if (!oynuyor) return; iz[k] = .14; let en = null; for (const n of notalar) if (!n.d && n.k === k && Math.abs(n.t - t) < PAY && (!en || Math.abs(n.t - t) < Math.abs(en.t - t))) en = n;
+  if (!en) { YB.nota(130, 0, .07, .06, 'sine'); return; }
+  en.d = 1; tuttu++; seri++; can(HZ[en.n]); yazi = { s: Math.abs(en.t - t) < .07 ? 'Mükemmel!' : 'Güzel', o: 1 }; if (seri % 10 === 0) yazi.s = seri + ' seri!';
+  for (let i = 0; i < 16; i++) kivilcim.push({ x: (k + .5) * G / 4, y: Y - 74, vx: (Math.random() - .5) * 420, vy: -Math.random() * 420, o: 1, r: RENK[k] });
+  skor();
+}
+const skor = () => { const g = notalar.filter(n => n.d || n.t < t - PAY).length; $('seri').textContent = seri; $('yuzde').textContent = g ? Math.round(tuttu / g * 100) : 0; };
+function kare(z) {
+  if (!oynuyor) return; const dt = Math.min(.05, (z - son) / 1000); son = z; t += dt;
+  while (vurus < 64 && t >= vurus * V) { const a = AKOR[vurus >> 2]; YB.nota(vurus % 2 ? a * 3 : a, 0, .3, vurus % 2 ? .03 : .09, 'triangle'); YB.nota(5200, 0, .05, .012, 'square'); vurus++; }
+  for (const n of notalar) if (!n.d && !n.kacti && n.t < t - PAY) { n.kacti = 1; seri = 0; skor(); }
+  iz = iz.map(i => i - dt); if (yazi) yazi.o -= dt * 1.8;
+  kivilcim = kivilcim.filter(k => (k.x += k.vx * dt, k.y += k.vy * dt, k.vy += 700 * dt, k.o -= dt * 1.8) > 0); ciz();
+  if (t > 64 * V + .8) bitir(); else requestAnimationFrame(kare);
+}
+function bitir() {
+  oynuyor = false; YB.kabuk('muzik-ac'); const y = Math.round(tuttu / notalar.length * 100); kazandi = y >= HEDEF; $('perde').hidden = false;
+  $('pb').textContent = kazandi ? 'Sahne senin!' : 'Bir tur daha!'; $('py').textContent = kazandi ? `Notaların %${y} kadarını tuttun. Bu gecenin en güzel konseri buydu.` : `Notaların %${y} kadarını tuttun, %${HEDEF} lazım. Çan tam halkanın içindeyken bas.`;
+  $('basla').textContent = kazandi ? 'Süsü yak' : 'Tekrar dene'; if (kazandi) { YB.bitir(8); YB.ses.kazan(); YB.konfeti(); }
+}
+$('basla').onclick = () => {
+  if (kazandi) { location.href = 'agac.html'; return; }
+  let v = 0; notalar = EZGI.map(s => { const n = { n: s[0], k: KOL[s[0]], t: v * V }; v += +s[1]; return n; });
+  t = -DUS - .5; seri = tuttu = vurus = 0; kivilcim = []; yazi = null; $('perde').hidden = true; oynuyor = true; skor(); YB.kabuk('muzik-kis'); son = performance.now(); requestAnimationFrame(kare); $('basla').blur();
+};
+c.addEventListener('pointerdown', e => bas(Math.min(3, Math.max(0, Math.floor((e.clientX - c.getBoundingClientRect().left) / G * 4)))));
+addEventListener('keydown', e => { const k = 'dfjk'.indexOf(e.key.toLowerCase()); if (k >= 0 && e.key.length === 1 && !e.repeat) bas(k); });
+addEventListener('resize', boy); boy();
+</script>
+</body>
+</html>

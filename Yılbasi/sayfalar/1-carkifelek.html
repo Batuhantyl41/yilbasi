@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a1029">
+<title>Çarkıfelek</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#8f1734}
+.duzen{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center;margin-top:12px}
+.cark-kap{position:relative;width:100%;max-width:min(560px,calc(100vh - 110px));min-width:280px;margin:auto}
+.cark-kap svg{width:100%;display:block;overflow:visible}
+#dilimler{transform-origin:250px 250px}
+#dilimler text{font-family:var(--el);font-weight:700;text-anchor:middle;dominant-baseline:central}
+#cevir{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:5px solid #fff6e6;background:#c2213f;color:#fff6e6;font:700 clamp(17px,4.4vw,26px) var(--el);padding:0;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#cevir:hover:enabled{background:#d92f50}
+.ampul{animation:yan 1s steps(1) infinite}.ampul.cift{animation-delay:-.5s}
+.donuyor .ampul{animation-duration:.3s}
+@keyframes yan{0%,100%{fill:#fff6e6}50%{fill:#ffb52e}}
+#ibre{transform-origin:250px 14px;transition:transform .08s}
+.yan h2{font-size:1.5rem;margin:30px 0 10px}
+#cikanlar{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+#cikanlar li{min-width:44px;height:44px;padding:0 10px;border-radius:12px;background:#fff6e6;color:#8f1734;display:grid;place-items:center;font:700 22px var(--el)}
+.sayi{display:flex;align-items:center;gap:12px;margin-top:8px}
+.sayi button{width:44px;height:44px;border:0;border-radius:12px;background:#b52a4a;color:#fff6e6;font-size:24px}
+.sayi output{font:700 26px var(--el);min-width:2ch;text-align:center}
+details{margin-top:24px}summary{cursor:pointer;padding:10px 0}
+#pencere .buyukno{font:700 6.5rem/1 var(--el);color:#c2213f}
+@media(max-width:820px){.duzen{grid-template-columns:minmax(0,1fr)}.cark-kap{max-width:520px}}
+/* Tema: lunapark çadırı */
+body{background:radial-gradient(circle at 34% 58%,rgba(255,190,90,.28),transparent 46%),repeating-conic-gradient(from 0deg at 34% 58%,#8f1734 0 9deg,#a51f40 9deg 18deg) fixed}
+body::before{content:"";display:block;height:46px;background:repeating-linear-gradient(90deg,#fff6e6 0 40px,#d92f50 40px 80px);-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 27px no-repeat,radial-gradient(circle 20px at 20px 0,#000 98%,transparent) 0 26px/40px 20px repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 27px no-repeat,radial-gradient(circle 20px at 20px 0,#000 98%,transparent) 0 26px/40px 20px repeat-x}
+.cark-kap{filter:drop-shadow(0 22px 34px rgba(40,0,10,.5));max-width:min(560px,calc(100vh - 150px))}
+.yan h1{text-shadow:0 3px 0 #5f0c22,0 6px 0 rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <div class="duzen">
+    <div class="cark-kap" id="kap">
+      <svg viewBox="0 0 500 500" role="img" aria-label="Üzerinde hediye numaraları olan çark">
+        <circle cx="250" cy="250" r="246" fill="#5f0c22"/><circle cx="250" cy="250" r="238" fill="#e8a628"/>
+        <g id="dilimler"></g><g id="cerceve"></g>
+        <path id="ibre" d="M226 2h48l-24 54z" fill="#fff6e6" stroke="#5f0c22" stroke-width="4" stroke-linejoin="round"/>
+      </svg>
+      <button id="cevir" type="button">Çevir</button>
+    </div>
+    <div class="yan">
+      <h1>Hangi hediye çıkacak?</h1>
+      <p class="giris-yazi">Çarkı çevir. Hangi numara gelirse o numaralı paketi aç.</p>
+      <div id="cikanKap" hidden><h2>Açtığın paketler</h2><ul id="cikanlar"></ul></div>
+      <details><summary>Hediye sayısını değiştir</summary>
+        <div class="sayi"><button id="eksi" type="button" aria-label="Bir azalt">−</button><output id="sayi"></output><button id="arti" type="button" aria-label="Bir artır">+</button></div>
+        <button class="sade" id="bastan" type="button">Çarkı baştan başlat</button>
+      </details>
+    </div>
+  </div>
+</main>
+<dialog id="pencere" aria-labelledby="pb">
+  <div class="buyukno" id="pno"></div><h2 id="pb">numaralı paket senin!</h2><p id="pnot"></p>
+  <button class="dugme" id="kapat" type="button">Paketi açtım</button>
+</dialog>
+<script>
+const $ = id => document.getElementById(id), A = YB.A;
+const RENK = [['#d92f50', '#fff6e6'], ['#fff6e6', '#8f1734'], ['#1f7a4d', '#fff6e6'], ['#ffd166', '#5f0c22'], ['#3563c0', '#fff6e6'], ['#ff9db4', '#5f0c22']];
+const NOTLAR = ['Açarken yüzünü görmek istiyorum.', 'Bunu seçerken çok düşündüm.', 'Umarım en az senin kadar güzeldir.', 'Paketin içinde biraz da sevgi var.', 'Önce sarılmak, sonra açmak serbest.'];
+const sinir = n => Math.max(1, Math.min(40, Math.round(n) || 1));
+// Sayfadan yapılan değişiklik saklanır; ayarlar.js değişirse oradaki sayı geçerli olur
+const k = YB.oku('carkSayi', null);
+let sayi = k && k.dosya === A.hediyeSayisi ? sinir(k.sayi) : sinir(A.hediyeSayisi);
+let cikan = YB.oku('carkCikan', []).filter(n => n <= sayi), kalan = [], aci = 0, donuyor = false;
+
+for (let i = 0; i < 24; i++) {
+  const t = i * Math.PI / 12;
+  $('cerceve').insertAdjacentHTML('beforeend', `<circle class="ampul${i % 2 ? ' cift' : ''}" cx="${250 + 229 * Math.sin(t)}" cy="${250 - 229 * Math.cos(t)}" r="6"/>`);
+}
+function dilimRenk(i, n) { return n > 1 && i === n - 1 && i % 6 === 0 ? RENK[2] : RENK[i % 6]; } // ilk ve son dilim aynı renk olmasın
+function ciz() {
+  kalan = Array.from({ length: sayi }, (_, i) => i + 1).filter(n => !A.cikanHediyeCarktanSilinsin || !cikan.includes(n));
+  const n = kalan.length, d = 360 / n, R = 218, nokta = (a, r) => [250 + r * Math.sin(a * Math.PI / 180), 250 - r * Math.cos(a * Math.PI / 180)];
+  const punto = Math.min(58, 2 * Math.PI * 165 / Math.max(n, 1) * .62);
+  $('dilimler').innerHTML = kalan.map((no, i) => {
+    const [z, y] = dilimRenk(i, n), [x1, y1] = nokta(i * d, R), [x2, y2] = nokta((i + 1) * d, R), [tx, ty] = nokta((i + .5) * d, 165);
+    const sekil = n === 1 ? `<circle cx="250" cy="250" r="${R}" fill="${z}"/>` : `<path d="M250 250L${x1} ${y1}A${R} ${R} 0 ${d > 180 ? 1 : 0} 1 ${x2} ${y2}z" fill="${z}" stroke="#e8a628" stroke-width="2"/>`;
+    return sekil + `<text x="${tx}" y="${ty}" fill="${y}" font-size="${punto}" transform="rotate(${(i + .5) * d} ${tx} ${ty})">${no}</text>`;
+  }).join('') || `<circle cx="250" cy="250" r="${R}" fill="#1f7a4d"/>`;
+  $('dilimler').style.transform = `rotate(${aci}deg)`;
+  $('sayi').textContent = sayi;
+  $('cikanlar').innerHTML = cikan.map(n => `<li>${n}</li>`).join('');
+  $('cikanKap').hidden = !cikan.length;
+  $('cevir').disabled = !n; $('cevir').textContent = n ? 'Çevir' : 'Bitti!';
+}
+function cevir() {
+  if (donuyor || !kalan.length) return;
+  donuyor = true; $('kap').classList.add('donuyor'); $('cevir').disabled = $('eksi').disabled = $('arti').disabled = $('bastan').disabled = true;
+  const n = kalan.length, d = 360 / n, i = Math.floor(Math.random() * n), bas = aci;
+  const hedef = -((i + .5) * d) + (Math.random() - .5) * d * .7;
+  const son = bas + 360 * (YB.az ? 0 : 6) + ((hedef - bas) % 360 + 360) % 360, sure = YB.az ? 400 : 5200, t0 = performance.now();
+  let onceki = Math.floor(bas / d);
+  const kare = t => {
+    const u = Math.max(0, Math.min(1, (t - t0) / sure)); aci = bas + (son - bas) * (1 - Math.pow(1 - u, 3.6));
+    $('dilimler').style.transform = `rotate(${aci}deg)`;
+    const g = Math.floor(aci / d);
+    if (g !== onceki) { onceki = g; YB.ses.tik(); $('ibre').style.transform = 'rotate(-14deg)'; } else $('ibre').style.transform = '';
+    if (u < 1) requestAnimationFrame(kare); else bitti(kalan[i]);
+  };
+  requestAnimationFrame(kare);
+}
+function bitti(no) {
+  aci %= 360; donuyor = false; $('kap').classList.remove('donuyor'); $('ibre').style.transform = '';
+  $('eksi').disabled = $('arti').disabled = $('bastan').disabled = $('cevir').disabled = false;
+  if (!cikan.includes(no)) cikan.push(no);
+  YB.kaydet('carkCikan', cikan); YB.bitir(1);
+  $('pno').textContent = no;
+  $('pnot').textContent = YB.metin((A.hediyeNotlari || {})[no] || NOTLAR[no % NOTLAR.length]);
+  $('pencere').showModal(); YB.ses.kazan(); YB.konfeti();
+}
+$('cevir').onclick = cevir;
+$('kapat').onclick = () => $('pencere').close();
+$('pencere').addEventListener('close', ciz);
+const degis = f => { sayi = sinir(sayi + f); cikan = cikan.filter(n => n <= sayi); YB.kaydet('carkSayi', { sayi, dosya: A.hediyeSayisi }); YB.kaydet('carkCikan', cikan); ciz(); };
+$('eksi').onclick = () => degis(-1); $('arti').onclick = () => degis(1);
+$('bastan').onclick = () => { cikan = []; YB.kaydet('carkCikan', []); ciz(); };
+ciz();
+</script>
+</body>
+</html>

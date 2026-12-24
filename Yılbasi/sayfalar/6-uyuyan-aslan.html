@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#7a3b12">
+<title>Uyuyan aslan</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<script src="../kaynak/aslan.js"></script>
+<style>
+/* Tema: savanada gece kampı */
+body{height:100vh;min-height:520px;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 76% 24%,#ffe9b0 0 5vmin,#ffce6a55 5.200vmin 9vmin,transparent 24vmin),linear-gradient(#2b1440,#8c3350 40%,#e5803a 70%,#f5b455)}
+.oyun{flex:1;width:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:18px}
+.bas{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}
+.durumlar{font-size:1.1rem}.durumlar b{font:700 1.8rem var(--el);color:#ffd166}
+.savan{position:relative;flex:1;min-height:300px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.yer{position:fixed;left:0;right:0;bottom:0;height:26vh;background:linear-gradient(#a8642a,#6d3a16);border-radius:50% 50% 0 0/14% 14% 0 0}
+.akasya{position:fixed;bottom:22vh;left:3vw;width:34vw;max-width:400px;fill:#3a1730}
+#aslan{position:absolute;right:2%;bottom:9%;width:min(46%,380px)}
+#fare{position:absolute;left:0;bottom:7%;width:clamp(64px,11vw,104px);will-change:transform}
+.yuru .ayak{animation:adim .24s linear infinite alternate}.yuru .ayak:nth-child(even){animation-direction:alternate-reverse}
+@keyframes adim{from{transform:translateX(-4px)}to{transform:translateX(5px)}}
+#yuk{display:none}.yuklu #yuk{display:inline}
+#hedefler{position:absolute;right:min(44%,400px);bottom:8%;width:clamp(38px,6vw,58px)}
+#hedefler svg,#yuva svg{width:100%;height:auto;display:block}
+#z{position:absolute;right:9%;bottom:62%;font:700 clamp(1.8rem,5vw,3rem) var(--el);transition:opacity .15s;text-shadow:0 2px 8px #0006}
+#z.uyari{color:#ffd166;animation:adim .1s infinite alternate}
+.sars .savan{animation:sars .1s infinite}
+@keyframes sars{25%{transform:translate(7px,-4px)}75%{transform:translate(-7px,4px)}}
+@media(max-width:600px){body{background:radial-gradient(circle at 78% 40%,#ffe9b0 0 7vmin,#ffce6a55 7.200vmin 12vmin,transparent 34vmin),linear-gradient(#2b1440,#8c3350 40%,#e5803a 70%,#f5b455)}}
+</style>
+</head>
+<body>
+<svg class="akasya" viewBox="0 0 300 220" aria-hidden="true"><path d="M140 220q10-70-6-110l-50-40 6-6 48 32 6-46h10l0 52 44-36 6 7-46 46q-6 50 8 101z"/><ellipse cx="82" cy="62" rx="80" ry="22"/><ellipse cx="160" cy="40" rx="90" ry="24"/><ellipse cx="226" cy="70" rx="66" ry="18"/></svg>
+<div class="yer" aria-hidden="true"></div>
+<header class="ust" style="z-index:2;position:relative"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <div class="bas"><h1>Aslanı uyandırma</h1><p class="durumlar">Kaçırdığın hediye <b id="sayi">0</b> / <span id="hedef"></span></p></div>
+  <p class="giris-yazi" id="yazi" role="status">Basılı tut, fare yürüsün. Aslan kıpırdanınca hemen bırak. Klavyede boşluk tuşu.</p>
+  <div class="savan" id="savan">
+    <div id="z">Zzz</div><div id="aslan"></div><div id="hedefler"></div>
+    <svg id="fare" viewBox="0 0 120 100" aria-hidden="true">
+      <g id="yuk" transform="translate(4 6) scale(.62)"><path fill="#3d6fd1" d="M10 28h44v28H10z"/><path fill="#5d8cea" d="M6 18h52v12H6z"/><path fill="#ffd166" d="M27 18h10v38H27z"/></g>
+      <path d="M20 78Q-8 84 2 60" fill="none" stroke="#d99aa5" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#7b7f8c"><ellipse class="ayak" cx="38" cy="92" rx="10" ry="6"/><ellipse class="ayak" cx="70" cy="92" rx="10" ry="6"/></g>
+      <ellipse cx="54" cy="70" rx="37" ry="23" fill="#a3a8b5"/><circle cx="88" cy="56" r="21" fill="#a3a8b5"/>
+      <circle cx="76" cy="37" r="13" fill="#a3a8b5"/><circle cx="76" cy="37" r="8" fill="#f3b6c0"/>
+      <path d="M78 36Q84 12 106 12l2 8-10 2 2 18z" fill="#d3203f"/><circle cx="108" cy="16" r="5" fill="#fff"/><rect x="75" y="33" width="29" height="8" rx="4" fill="#fff"/>
+      <circle cx="94" cy="54" r="3.600" fill="#2a1a22"/><circle cx="109" cy="61" r="4" fill="#e0637a"/>
+    </svg>
+  </div>
+</main>
+<dialog id="son"><h2>Kral uyanmadı bile!</h2><p>Bütün hediyeleri kaçırdın. Aslında aslan başından beri uyanıktı, hediyeler zaten senindi.</p><a class="dugme" href="agac.html">Süsü yak</a><br><button class="sade" id="tekrar" type="button">Bir daha oyna</button></dialog>
+<script>
+const $ = id => document.getElementById(id), HEDEF = YB.A.aslanHediye || 3;
+$('aslan').innerHTML = ASLAN.ciz(); const aslan = $('aslan').firstChild;
+let yer = 0, yuklu = false, puan = 0, basili = false, hal = 'uyku', sure = 3, bitti = false, onceki = performance.now(), adimS = 0;
+$('hedef').textContent = HEDEF;
+const kip = (h, s) => { hal = h; sure = s; aslan.setAttribute('class', 'aslan ' + ({ bak: 'uyanik', kukre: 'kukre', mutlu: 'mutlu' }[h] || '')); $('z').textContent = { uyku: 'Zzz', uyari: 'Hı?', bak: '', kukre: '', mutlu: '' }[h]; $('z').className = h === 'uyari' ? 'uyari' : ''; };
+const goster = () => {
+  $('sayi').textContent = puan; $('fare').classList.toggle('yuklu', yuklu); $('hedefler').innerHTML = !yuklu && puan < HEDEF ? YB.motif('hediye') : '';
+};
+function yakala() {
+  kip('kukre', 2.2); YB.ses.kukre(); document.body.classList.add('sars'); $('yazi').textContent = 'Yakalandın! Derin bir nefes al, baştan.';
+  setTimeout(() => { document.body.classList.remove('sars'); yer = 0; yuklu = false; goster(); }, 1500);
+}
+function kare(t) {
+  const dt = Math.min(.05, (t - onceki) / 1000); onceki = t;
+  if (!bitti) {
+    sure -= dt; const hizli = 1 + puan * .22;
+    if (sure <= 0) {
+      if (hal === 'uyku') { kip('uyari', .75 / Math.sqrt(hizli)); YB.nota(240, 0, .18, .1, 'sine'); }
+      else if (hal === 'uyari') Math.random() < .2 ? kip('uyku', 1 + Math.random()) : kip('bak', 1.1 + Math.random() * .9);
+      else kip('uyku', (1.5 + Math.random() * 2.6) / hizli);
+    }
+    const yuruyor = basili && hal !== 'kukre';
+    $('fare').classList.toggle('yuru', yuruyor);
+    if (yuruyor && hal === 'bak') yakala();
+    else if (yuruyor) {
+      yer += (yuklu ? -1 : 1) * dt / 3.4; adimS -= dt; if (adimS <= 0) { YB.nota(900 + Math.random() * 200, 0, .03, .025, 'sine'); adimS = .16; }
+      if (yer >= 1) { yer = 1; yuklu = true; YB.ses.guzel(); $('yazi').textContent = 'Aldın! Şimdi sessizce geri dön.'; goster(); }
+      if (yer <= 0 && yuklu) {
+        yer = 0; yuklu = false; puan++; goster(); YB.ses.kazan(); $('yazi').textContent = 'Bir hediye daha kurtuldu. Aslanın uykusu hafifliyor.';
+        if (puan >= HEDEF) { bitti = true; basili = false; kip('mutlu', 99); YB.ses.mirla(); YB.bitir(6); YB.konfeti(); setTimeout(() => $('son').showModal(), 900); }
+      }
+    }
+  }
+  const G = $('savan').clientWidth, f = $('fare').clientWidth, uc = $('hedefler').offsetLeft - f * .75;
+  $('fare').style.transform = `translateX(${Math.max(0, uc) * yer}px) scaleX(${yuklu ? -1 : 1})`;
+  requestAnimationFrame(kare);
+}
+$('savan').addEventListener('pointerdown', e => { basili = true; $('savan').setPointerCapture(e.pointerId); });
+for (const o of ['pointerup', 'pointercancel', 'lostpointercapture']) $('savan').addEventListener(o, () => basili = false);
+$('savan').addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.key === ' ' && !$('son').open) { e.preventDefault(); basili = true; } }); addEventListener('keyup', e => { if (e.key === ' ') basili = false; }); addEventListener('blur', () => basili = false);
+$('tekrar').onclick = () => { $('son').close(); puan = 0; yer = 0; yuklu = bitti = false; kip('uyku', 3); goster(); };
+goster(); requestAnimationFrame(kare);
+YB.parca({ adet: 34, renkler: ['#ffe27a'], yon: -1, boyut: [1.5, 3.5], hiz: .35, parla: true });
+</script>
+</body>
+</html>

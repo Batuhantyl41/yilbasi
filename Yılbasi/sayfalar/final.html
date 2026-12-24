@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#201a4e">
+<title>Yeni yılımız</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#1b1f52;background:linear-gradient(#141742,#3a2a72 60%,#8d3f76) fixed}
+h2:focus,h1:focus{outline:none}
+#gok{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.oyun,.ust{position:relative;z-index:1}
+.oyun{text-align:center;padding-top:3vh}
+.sayac{display:flex;justify-content:center;gap:clamp(8px,2.5vw,22px);margin:26px 0 0}
+.sayac div{background:#fff6e6;color:#3a1220;border-radius:16px;padding:12px 6px;width:clamp(68px,18vw,112px)}
+.sayac b{display:block;font:700 clamp(1.9rem,6vw,3.1rem)/1.1 var(--el);color:#c2213f;font-variant-numeric:tabular-nums}
+.zarf{background:none;border:0;padding:0;margin:46px auto 0;display:block;color:inherit}
+.zarf svg{width:min(320px,74vw);display:block;margin:0 auto 18px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.35))}
+.zarf:hover svg{transform:rotate(-2deg)}
+.mektup{max-width:620px;margin:46px auto 0;text-align:left;background:#fff6e6;color:#3a1220;border-radius:6px;padding:clamp(26px,6vw,56px);font-size:1.18rem;line-height:1.65;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:belir .8s;scroll-margin-top:20px}
+.mektup:focus{outline:none}
+@keyframes belir{from{opacity:0}}
+.mektup p+p{margin-top:1em}.mektup .imza{font:700 1.7rem var(--el);color:#c2213f;margin-top:1.3em}
+.bolum{margin-top:64px}.bolum h2{font-size:2.1rem}
+.album{display:flex;flex-wrap:wrap;justify-content:center;gap:26px;margin-top:26px}
+.album figure{margin:0;background:#fff;color:#3a1220;padding:12px 12px 16px;width:min(250px,78vw);box-shadow:0 10px 26px rgba(0,0,0,.35);transition:transform .25s}
+.album figure:nth-child(odd){transform:rotate(-2.5deg)}.album figure:nth-child(even){transform:rotate(2deg)}
+.album figure:hover{transform:rotate(0) scale(1.04)}
+.album img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.album figcaption{font:400 1.2rem/1.25 var(--el);margin-top:10px}
+#sozler{list-style:none;padding:0;margin:22px auto 0;max-width:560px;display:grid;gap:12px}
+#sozler li{background:#ffd166;color:#3a1220;border-radius:14px;padding:14px 18px;font-weight:700}
+/* Tema: yılbaşı gecesi şehir */
+.sehir{position:fixed;left:0;right:0;bottom:0;height:34vh;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='300'%3E%3Cpath fill='%23140f36' d='M0 300V170h60V110h70v80h40V60h20V30h8v30h22v130h50V140h80v50h36V90l40-30 40 30v100h50V130h64v50h44V70h60v110h40V120h56v60h50V100h30V80h10v20h30v70h40v130z'/%3E%3Cg fill='%23ffd166' fill-opacity='.7'%3E%3Cpath d='M74 126h8v10h-8zM98 126h8v10h-8zM74 156h8v10h-8zM182 84h8v10h-8zM200 110h8v10h-8zM182 140h8v10h-8zM286 156h8v10h-8zM312 180h8v10h-8zM398 104h8v10h-8zM420 130h8v10h-8zM398 160h8v10h-8zM520 146h8v10h-8zM546 170h8v10h-8zM628 86h8v10h-8zM650 110h8v10h-8zM628 140h8v10h-8zM726 136h8v10h-8zM750 160h8v10h-8zM826 116h8v10h-8zM846 146h8v10h-8z'/%3E%3C/g%3E%3C/svg%3E") 0 100%/auto 100% repeat-x;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="sehir" aria-hidden="true"></div>
+<canvas id="gok" aria-hidden="true"></canvas>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <h1 id="baslik"></h1>
+  <div class="sayac" id="sayac" role="timer"><div><b id="g"></b>gün</div><div><b id="s"></b>saat</div><div><b id="d"></b>dakika</div><div><b id="n"></b>saniye</div></div>
+  <button class="zarf" id="zarf" type="button">
+    <svg viewBox="0 0 320 210" aria-hidden="true"><rect width="320" height="210" rx="10" fill="#fff6e6"/><path d="M0 205 125 100M320 205 195 100" stroke="#e3cfae" stroke-width="3"/><path d="M4 6 160 128 316 6z" fill="#f6e3c3" stroke="#e3cfae" stroke-width="3" stroke-linejoin="round"/><path fill="#c2213f" d="M160 154S122 131 122 106A20 20 0 0 1 160 97 20 20 0 0 1 198 106C198 131 160 154 160 154z"/></svg>
+    <span class="dugme">Mektubu aç</span>
+  </button>
+  <article class="mektup" id="mektup" tabindex="-1" hidden></article>
+  <div id="devam" hidden>
+    <section class="bolum" id="albumKap" hidden><h2>Bu yıldan bize kalanlar</h2><div class="album" id="album"></div></section>
+    <section class="bolum" id="sozKap" hidden><h2>Sana verdiğim sözler</h2><ul id="sozler"></ul></section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), A = YB.A;
+if (A.finalKilitli && YB.kalanOyun()) location.replace('agac.html');
+/* Geri sayım */
+const an = new Date(A.yeniYil, 0, 1).getTime(); let girdik = null;
+function say() {
+  const f = an - Date.now(), oldu = f <= 0;
+  if (oldu !== girdik) {
+    $('baslik').textContent = oldu ? YB.metin(`Hoş geldin ${A.yeniYil}, iyi ki varsın {ad}`) : `${A.yeniYil} yılına birlikte giriyoruz`;
+    $('sayac').hidden = oldu; if (oldu && girdik === false) { YB.konfeti(); YB.ses.kazan(); for (let i = 0; i < 14; i++) setTimeout(patlat, i * 260); } girdik = oldu;
+  }
+  if (!oldu) { const t = Math.floor(f / 1000), iki = v => String(v).padStart(2, '0'); $('g').textContent = Math.floor(t / 86400); $('s').textContent = iki(Math.floor(t / 3600) % 24); $('d').textContent = iki(Math.floor(t / 60) % 60); $('n').textContent = iki(t % 60); }
+}
+say(); setInterval(say, 500);
+/* Havai fişek */
+const c = $('gok'), x = c.getContext('2d'); let p = [];
+const boy = () => { c.width = innerWidth; c.height = innerHeight; }; boy(); addEventListener('resize', boy);
+function patlat() {
+  if (YB.az || p.length > 900) return;
+  const cx = innerWidth * (.1 + Math.random() * .8), cy = innerHeight * (.1 + Math.random() * .4), r = ['#ffd166', '#ff8fab', '#8fd0f5', '#fff6e6', '#f0803c', '#7ee0a8'][Math.floor(Math.random() * 6)], kalp = Math.random() < .35;
+  for (let i = 0; i < 70; i++) {
+    const a = i / 70 * Math.PI * 2, h = 1.4 + Math.random() * 2.6;
+    const [vx, vy] = kalp ? [16 * Math.sin(a) ** 3 * .2, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * .2] : [Math.cos(a) * h, Math.sin(a) * h];
+    p.push({ x: cx, y: cy, vx, vy, o: 1, r });
+  }
+}
+if (!YB.az) {
+  (function ciz() {
+    x.clearRect(0, 0, c.width, c.height);
+    p = p.filter(k => { k.x += k.vx; k.y += k.vy; k.vx *= .98; k.vy = k.vy * .98 + .02; k.o -= .011; if (k.o <= 0) return false; x.globalAlpha = k.o; x.fillStyle = k.r; x.fillRect(k.x, k.y, 3, 3); return true; });
+    x.globalAlpha = 1; requestAnimationFrame(ciz);
+  })();
+  patlat(); setInterval(() => { if (!document.hidden) patlat(); }, 1500);
+}
+/* Mektup, albüm, sözler */
+for (const m of A.mektup) { const e = document.createElement('p'); e.textContent = YB.metin(m); $('mektup').append(e); }
+const im = document.createElement('p'); im.className = 'imza'; im.textContent = A.imza; $('mektup').append(im);
+const soz = YB.oku('kaziAcik', []).map(i => A.kuponlar[i]).filter(Boolean);
+$('sozKap').hidden = !soz.length;
+for (const s of soz) { const l = document.createElement('li'); l.textContent = YB.metin(s); $('sozler').append(l); }
+YB.fotolar().then(l => {
+  $('albumKap').hidden = !l.length;
+  for (const f of l) {
+    const g = document.createElement('figure'), i = document.createElement('img'); i.src = f.src; i.alt = f.not || `Fotoğrafımız ${f.no}`; g.append(i);
+    if (f.not) { const n = document.createElement('figcaption'); n.textContent = YB.metin(f.not); g.append(n); } $('album').append(g);
+  }
+});
+$('zarf').onclick = () => { $('zarf').hidden = true; $('mektup').hidden = $('devam').hidden = false; YB.ses.kazan(); $('mektup').focus({ preventScroll: true }); $('mektup').scrollIntoView({ behavior: YB.az ? 'auto' : 'smooth', block: 'start' }); for (let i = 0; i < 5; i++) setTimeout(patlat, i * 300); };
+</script>
+</body>
+</html>

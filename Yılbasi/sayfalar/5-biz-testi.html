@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4035">
+<title>Biz testi</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#5b3391}
+.oyun{max-width:760px}
+.kagit{max-width:680px;margin:26px auto 0;background:#fff6e6;color:#3a1220;border-radius:22px;padding:clamp(22px,5vw,44px)}
+.kagit h2{font-size:clamp(1.6rem,4.5vw,2.3rem);margin:8px 0 22px;color:#5b3391}
+.kagit :focus-visible{outline-color:#5b3391}
+.sec{display:block;width:100%;text-align:left;margin-top:12px;padding:15px 18px;border:2px solid #cdb9e6;border-radius:14px;background:#fff;color:#3a1220;min-height:54px}
+.sec:hover:enabled{border-color:#5b3391;background:#f6efff}
+.sec.dogru{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
+.sec.yanlis{background:#f7dbe1;border-color:#e3a5b2}
+.tepki{margin-top:18px;min-height:3.1em;font-size:1.1rem}
+/* Tema: kara tahta ve defter kâğıdı */
+body{background:radial-gradient(50% 30% at 70% 20%,rgba(255,255,255,.07),transparent),radial-gradient(40% 24% at 20% 70%,rgba(255,255,255,.06),transparent),#234a3e fixed;box-shadow:inset 0 0 0 14px #7b4d28,inset 0 0 0 17px #4f2f16;min-height:100vh;padding:14px}
+body::before{content:"1 + 1 = \2665";position:fixed;right:6%;top:15%;font:400 clamp(1.4rem,3.4vw,2.6rem) "Chalkboard SE","Segoe Print",Karla,cursive;opacity:.35;transform:rotate(8deg);pointer-events:none}
+h1{font-family:"Chalkboard SE","Segoe Print","Comic Sans MS",Karla,cursive;font-size:clamp(1.8rem,5vw,3rem);max-width:14em}
+.kagit{border-radius:6px;padding-left:clamp(52px,10vw,86px);background:linear-gradient(90deg,transparent clamp(38px,7.500vw,64px),#e58a9b 0,#e58a9b calc(clamp(38px,7.500vw,64px) + 2px),transparent 0),repeating-linear-gradient(#fffdf4 0 31px,#cfe0f3 31px 32px);box-shadow:0 18px 34px rgba(0,0,0,.4);transform:rotate(-.6deg)}
+.kagit h2{color:#1d4035}.sec{border-color:#9dbcb0}.sec:hover:enabled{border-color:#1d4035;background:#eef8f3}.kagit :focus-visible{outline-color:#1d4035}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <h1>Bizi ne kadar tanıyorsun?</h1>
+  <p class="giris-yazi">Yanlış cevap yok sayılır. Doğrusunu bulana kadar deneyebilirsin.</p>
+  <section class="kagit" id="kagit"></section>
+</main>
+<script>
+const S = YB.A.sorular, kagit = document.getElementById('kagit');
+const YANLIS = ['Hmm, bir daha düşün.', 'Bunu duymamış olayım.', 'Yakındın ama değil.'];
+let no = 0, ilk = 0, hata = 0;
+const yap = (ad, sinif, yazi) => { const e = document.createElement(ad); if (sinif) e.className = sinif; e.textContent = yazi; return e; };
+function goster() {
+  hata = 0;
+  if (no >= S.length) {
+    YB.bitir(5); YB.ses.kazan(); YB.konfeti();
+    const d = yap('a', 'dugme', 'Süsü yak'); d.href = 'agac.html';
+    const p = yap('p', '', `${S.length} sorunun ${ilk} tanesini ilk denemede bildin. Kalanını birlikte öğreniriz.`);
+    if (ilk === S.length) p.textContent = 'Hepsini ilk denemede bildin. Zaten beni senden iyi tanıyan yok.';
+    p.style.marginBottom = '22px'; const h = yap('h2', '', 'Testi geçtin!'); h.tabIndex = -1; kagit.replaceChildren(h, p, d); h.focus(); return;
+  }
+  const s = S[no], tepki = yap('p', 'tepki', ''); tepki.setAttribute('role', 'status');
+  const h = yap('h2', '', YB.metin(s.soru)); h.tabIndex = -1;
+  const secler = s.secenekler.map((m, i) => {
+    const b = yap('button', 'sec', YB.metin(m)); b.type = 'button';
+    b.onclick = () => {
+      if (s.dogru === 'hepsi' || s.dogru === i + 1) {
+        b.classList.add('dogru'); secler.forEach(z => z.disabled = true); if (!hata) ilk++;
+        YB.ses.guzel(); tepki.textContent = YB.metin(s.not || 'Doğru!');
+        const ileri = yap('button', 'dugme', no + 1 < S.length ? 'Sıradaki soru' : 'Sonucu gör'); ileri.type = 'button'; ileri.onclick = () => { no++; goster(); };
+        kagit.append(ileri); ileri.focus();
+      } else { b.classList.add('yanlis'); b.disabled = true; tepki.textContent = YANLIS[hata++ % 3]; YB.ses.yanlis(); }
+    };
+    return b;
+  });
+  kagit.replaceChildren(yap('p', '', `${no + 1}. soru, toplam ${S.length}`), h, ...secler, tepki);
+  if (no) h.focus();
+}
+goster();
+</script>
+</body>
+</html>

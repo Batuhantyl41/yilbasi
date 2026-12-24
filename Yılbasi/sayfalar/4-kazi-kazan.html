@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8a5f38">
+<title>Sürpriz atölyesi</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<script src="../kaynak/aslan.js"></script>
+<style>
+/* Tema: kraft kâğıdı ve ip. Bu sayfa bilerek boş, içeriği sonra eklenecek (eski kazı kazan yedek klasöründe). */
+body{--zemin:#b98a5a;color:#3b2412;background:repeating-linear-gradient(94deg,rgba(80,45,15,.05) 0 1px,transparent 1px 6px),repeating-linear-gradient(3deg,rgba(255,255,255,.05) 0 2px,transparent 2px 9px),#c69a6a;min-height:100vh}
+body::before,body::after{content:"";position:fixed;background:repeating-linear-gradient(45deg,#c2213f 0 7px,#fff6e6 7px 14px);z-index:0}
+body::before{left:0;right:0;top:calc(50% - 5px);height:10px}body::after{top:0;bottom:0;left:calc(50% - 5px);width:10px}
+.ust,.oyun{position:relative;z-index:1}
+.oyun{min-height:calc(100vh - 60px);display:grid;place-items:center}
+.etiket{background:#fff6e6;padding:44px clamp(26px,6vw,64px);border-radius:14px;text-align:center;box-shadow:0 14px 30px rgba(60,30,8,.35);transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun"><div class="etiket"><h1>Yakında açılacak</h1></div></main>
+</body>
+</html>

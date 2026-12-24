@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c1a3f">
+<title>Yıldızları bağla</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<script src="../kaynak/aslan.js"></script>
+<style>
+/* Tema: eski gök haritası */
+body{height:100vh;min-height:540px;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(80% 90% at 55% 55%,#1a2f6b,#0b1536 70%,#060b20);color:#f3e6c4}
+h1{color:#f0cf86}
+.oyun{flex:1;width:100%;display:flex;flex-direction:column;min-height:0;padding-bottom:14px}
+#gok{flex:1;min-height:0;width:100%;touch-action:none;margin-top:8px}
+.halka{fill:none;stroke:#d9b56a;stroke-opacity:.28}
+.y{cursor:pointer}.y circle.n{fill:#fff3cf;transition:r .2s}.y text{font:700 calc(17px*var(--b,1)) Karla,sans-serif;fill:#f0cf86;text-anchor:middle}
+.y .hedef{fill:none;stroke:#f0cf86;stroke-width:2;opacity:0}.y.sirada .hedef{opacity:1;animation:nab 1.2s infinite;transform-box:fill-box;transform-origin:center}
+.y:focus{outline:none}.y:focus-visible .hedef{opacity:1;stroke:#fff}
+@keyframes nab{50%{transform:scale(1.4);opacity:.3}}
+#cizgi,#ip{fill:none;stroke:#ffd98a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px #ffcf6b)}#ip{stroke-width:2;stroke-dasharray:4 8;opacity:.7}
+#resim{opacity:0;transition:opacity 1.4s}.tamam #resim{opacity:.55}.tamam .y text{opacity:0}
+.alt{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.alt p{font-size:1.1rem;max-width:56ch}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <h1 id="baslik"></h1>
+  <svg id="gok" viewBox="0 0 800 500" role="group" aria-label="Yıldız haritası"><g id="harita"></g><g id="resim"></g><path id="cizgi"/><path id="ip"/><g id="yildizlar"></g></svg>
+  <div class="alt"><p id="yazi" role="status"></p><button class="dugme" id="ileri" type="button" hidden></button></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (ad, oz, ana) => { const e = document.createElementNS(NS, ad); for (const k in oz) e.setAttribute(k, oz[k]); ana.append(e); return e; };
+const HARITA = [
+  { ad: 'Büyük Çam', son: 'Büyük Çam. Dileğini tut, yılbaşına az kaldı.', kapali: true, resim: ['cam', 250, 50, 300, 400],
+    n: [[400, 60], [470, 170], [440, 170], [525, 285], [480, 285], [580, 410], [220, 410], [320, 285], [275, 285], [360, 170], [330, 170]] },
+  { ad: 'Aslan', son: 'Gökyüzündeki gerçek Aslan takımyıldızı bu. Aralık gecelerinde geç saatte doğudan yükselir.', kapali: false, resim: ['aslan', 250, 60, 420, 360],
+    n: [[718, 142], [684, 92], [558, 152], [540, 236], [612, 306], [606, 420], [262, 340], [80, 358], [262, 220], [540, 236]] },
+  { ad: 'Kalbimiz', son: 'Bu takımyıldız haritalarda yok. Yalnızca ikimiz biliyoruz.', kapali: true, resim: ['kalp', 200, 40, 400, 420],
+    n: [[400, 140], [450, 80], [530, 66], [592, 118], [590, 200], [530, 290], [400, 430], [270, 290], [210, 200], [208, 118], [270, 66], [350, 80]] }
+];
+const NOTA = [392, 440, 494, 587, 659, 784, 880, 988, 1175, 1319, 1568, 1760];
+let bolum = 0, i = 0, H, cizili = [], uclar = [], surukle = false;
+for (const r of [120, 190, 260, 330]) el('circle', { class: 'halka', cx: 400, cy: 250, r }, $('harita'));
+for (let a = 0; a < 12; a++) el('path', { class: 'halka', d: `M400 250L${400 + 480 * Math.cos(a * Math.PI / 6)} ${250 + 480 * Math.sin(a * Math.PI / 6)}` }, $('harita'));
+for (let k = 0; k < 150; k++) { const c = el('circle', { cx: (k * 197.3) % 1000 - 100, cy: (k * 89.7) % 500, r: .6 + k % 3 * .5, fill: '#fff', opacity: .25 + k % 4 * .13 }, $('harita')); }
+$('gok').style.overflow = 'visible';
+function kur() {
+  H = HARITA[bolum]; i = 0; cizili = []; $('gok').classList.remove('tamam'); $('ileri').hidden = true; $('yildizlar').replaceChildren(); $('cizgi').setAttribute('d', ''); $('ip').setAttribute('d', '');
+  $('baslik').textContent = 'Yıldızları bağla'; $('yazi').textContent = `${bolum + 1}. takımyıldız: ${H.ad}. 1'den başla, sırayla dokun ya da parmağını kaldırmadan çiz.`;
+  const [m, x, y, w, h] = H.resim; $('resim').innerHTML = m === 'aslan' ? ASLAN.ciz('uyanik') : YB.motif(m);
+  for (const [k, v] of Object.entries({ x, y, width: w, height: h })) $('resim').firstChild.setAttribute(k, v);
+  const gor = new Map();
+  uclar = H.n.map(([x, y], no) => {
+    const an = x + ',' + y; if (gor.has(an)) return gor.get(an); // aynı yıldıza ikinci uğrayış
+    const g = el('g', { class: 'y', role: 'button', tabindex: 0, 'aria-label': `${no + 1}. yıldız` }, $('yildizlar'));
+    el('circle', { cx: x, cy: y, r: 30, fill: 'transparent' }, g); el('circle', { class: 'hedef', cx: x, cy: y, r: 17 }, g); el('circle', { class: 'n', cx: x, cy: y, r: 6 }, g);
+    el('text', { x, y: y - 20 }, g).textContent = no + 1; gor.set(an, g);
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dokun(g, true); } }; return g;
+  });
+  uclar[0].classList.add('sirada'); sigdir();
+}
+function yol(d) { return d.map((p, k) => (k ? 'L' : 'M') + p.join(' ')).join(''); }
+function dokun(g, tik) {
+  if (i >= uclar.length) return;
+  if (g !== uclar[i]) { if (tik && g) { YB.ses.yanlis(); YB.bildir(`Sıra ${etiket(i)} numaralı yıldızda.`); } return; }
+  g.classList.remove('sirada'); g.querySelector('.n').setAttribute('r', 9); cizili.push(H.n[i]); $('cizgi').setAttribute('d', yol(cizili)); YB.nota(NOTA[i], 0, .9, .13, 'sine'); YB.nota(NOTA[i] * 2, .02, .6, .04, 'sine'); i++;
+  if (i < uclar.length) uclar[i].classList.add('sirada'); else tamamla();
+}
+const etiket = k => uclar.indexOf(uclar[k]) + 1;
+function tamamla() {
+  $('ip').setAttribute('d', ''); $('cizgi').setAttribute('d', yol(cizili) + (H.kapali ? 'z' : '')); $('gok').classList.add('tamam'); $('yazi').textContent = H.son; $('ileri').hidden = false;
+  if (H.ad === 'Aslan') YB.ses.kukre(); else YB.ses.kazan();
+  const bitti = bolum === HARITA.length - 1; $('ileri').textContent = bitti ? 'Süsü yak' : 'Sıradaki takımyıldız'; if (bitti) { YB.bitir(7); YB.konfeti(); }
+}
+$('ileri').onclick = () => { if (bolum === HARITA.length - 1) location.href = 'agac.html'; else { bolum++; kur(); } };
+/* Dar ekranda şekle yaklaş, sayıları okunur tut */
+let olcek = 1;
+function sigdir() {
+  const xs = H.n.map(n => n[0]), ys = H.n.map(n => n[1]), a = Math.min(...xs) - 50, b = Math.min(...ys) - 55, w = Math.max(...xs) + 50 - a, h = Math.max(...ys) + 40 - b, r = $('gok').getBoundingClientRect();
+  $('gok').setAttribute('viewBox', `${a} ${b} ${w} ${h}`); olcek = Math.min(r.width / w, r.height / h) || 1; $('gok').style.setProperty('--b', Math.max(1, .82 / olcek));
+}
+addEventListener('resize', sigdir);
+const nokta = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform($('gok').getScreenCTM().inverse()); return [p.x, p.y]; };
+const yakin = ([x, y]) => { let e = null, m = Math.max(32, 24 / olcek); H.n.forEach((n, k) => { const d = Math.hypot(n[0] - x, n[1] - y); if (d < m || (d === m && k === i)) { m = d; e = uclar[k]; } }); return e; };
+$('gok').addEventListener('pointerdown', e => { surukle = true; const g = yakin(nokta(e)); if (g) dokun(g, true); });
+addEventListener('pointermove', e => { if (!i || i >= uclar.length) return; const p = nokta(e); $('ip').setAttribute('d', yol([cizili.at(-1), p])); if (surukle) { const g = yakin(p); if (g) dokun(g, false); } });
+addEventListener('pointerup', () => surukle = false); addEventListener('pointercancel', () => surukle = false);
+kur(); YB.parca({ adet: 40, sekil: 'yildiz', renkler: ['#fff', '#ffe3a0'], hiz: .12, boyut: [2, 5], parla: true, opak: .6 });
+</script>
+</body>
+</html>

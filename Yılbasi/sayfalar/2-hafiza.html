@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b3a80">
+<title>Hafıza oyunu</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#234a9c}
+.oyun{max-width:760px}
+#tahta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.6vw,16px);max-width:min(680px,calc((100vh - 230px)*1.34));min-width:min(100%,420px);margin:24px auto 0}
+.kart{aspect-ratio:1;border:0;padding:0;background:none;perspective:700px;border-radius:16px}
+.ic{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.acik .ic{transform:rotateY(180deg)}
+.on,.arka{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;display:grid;place-items:center}
+.on{background:#c2213f;border:5px solid #fff6e6}
+.on svg{width:56%;height:56%}
+.arka{background:#fff6e6;transform:rotateY(180deg);border:5px solid #fff6e6}
+.arka svg{width:74%;height:74%}.arka img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.buldu .arka{border-color:#ffd166}
+.kart:hover .on{background:#d92f50}
+@media(max-width:520px){#tahta{grid-template-columns:repeat(3,minmax(0,1fr));min-width:0;max-width:calc((100vh - 200px)*.8)}}
+/* Tema: örgü kazak */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14'%3E%3Cpath d='M0 0l8 6v8L0 8zM16 0L8 6v8l8-6z' fill='%23234a9c'/%3E%3Cpath d='M0 8l8 6M16 8l-8 6' stroke='%231a3a80' stroke-width='1.500'/%3E%3Cpath d='M1 1l6 5M15 1L9 6' stroke='%233a63ba' stroke-width='1.200'/%3E%3C/svg%3E")}
+body::before{content:"";display:block;height:56px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='56'%3E%3Crect width='112' height='56' fill='%23c2213f'/%3E%3Cg fill='%23fff6e6'%3E%3Cpath d='M0 0h8v6H0zM16 0h8v6h-8zM32 0h8v6h-8zM48 0h8v6h-8zM64 0h8v6h-8zM80 0h8v6h-8zM96 0h8v6h-8zM8 50h8v6H8zM24 50h8v6h-8zM40 50h8v6h-8zM56 50h8v6h-8zM72 50h8v6h-8zM88 50h8v6h-8zM104 50h8v6h-8z'/%3E%3Cpath d='M24 12h8v6h8v6h8v6h-8v6h-8v6h-8v-6h-8v-6H8v-6h8v-6h8z'/%3E%3Cpath d='M76 14h8v6h8v-6h8v6h4v10h-8v6h-8v6h-0v-6h-8v-6h-8V20h4z'/%3E%3C/g%3E%3C/svg%3E")}
+h1,.giris-yazi{text-shadow:0 2px 6px #12295c,0 0 14px #12295c}
+#tahta{max-width:min(680px,calc((100vh - 280px)*1.34))}
+.on{border:0;outline:3px dashed #fff6e6;outline-offset:-10px;background:repeating-linear-gradient(135deg,rgba(0,0,0,.12) 0 3px,transparent 3px 7px),repeating-linear-gradient(45deg,rgba(255,255,255,.1) 0 3px,transparent 3px 7px),#c2213f}
+.kart:nth-child(3n+2) .on{background-color:#1f7a4d}.kart:nth-child(4n) .on{background-color:#b9791a}
+.ic{filter:drop-shadow(0 6px 6px rgba(8,20,52,.45))}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <h1>Eşini bul</h1>
+  <p class="giris-yazi" id="yazi">Kartları ikişer ikişer çevir, aynı olanları yakala.</p>
+  <div id="tahta"></div>
+</main>
+<dialog id="son"><h2>Hepsini buldun!</h2><p id="sonYazi"></p><a class="dugme" href="agac.html">Süsü yak</a><br><button class="sade" id="tekrar" type="button">Bir daha oyna</button></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const SOZ = ['İşte bu!', 'Hafızan benden iyi.', 'Bir çift daha.', 'Harika gidiyorsun.', 'Birbirlerini buldular, bizim gibi.', 'Çok az kaldı.'];
+let secili = [], hamle = 0, bulunan = 0, kilit = false;
+async function kur() {
+  secili = []; hamle = bulunan = 0; kilit = false;
+  const foto = YB.karistir(await YB.fotolar()).slice(0, 6);
+  const cizim = YB.karistir(['kalp', 'yildiz', 'hediye', 'cam', 'baston', 'kardanadam']).slice(0, 6 - foto.length);
+  const cift = [...foto.map(f => ({ ad: 'fotoğraf ' + f.no, foto: f })), ...cizim.map(m => ({ ad: { kalp: 'kalp', yildiz: 'yıldız', hediye: 'hediye', cam: 'çam ağacı', baston: 'şeker bastonu', kardanadam: 'kardan adam' }[m], motif: m }))];
+  $('tahta').replaceChildren(...YB.karistir([...cift, ...cift]).map((c, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kart'; b.setAttribute('aria-label', `${i + 1}. kart, kapalı`);
+    b.innerHTML = `<span class="ic"><span class="on">${YB.motif('kar').replaceAll('#4d8fd6', '#fff6e6')}</span><span class="arka">${c.foto ? `<img src="${c.foto.src}" alt="">` : YB.motif(c.motif)}</span></span>`;
+    b.onclick = () => ac(b, c, i); return b;
+  }));
+}
+function ac(b, c, i) {
+  if (kilit || b.classList.contains('acik')) return;
+  b.classList.add('acik'); b.setAttribute('aria-label', `${i + 1}. kart: ${c.ad}`); YB.ses.tik(); secili.push([b, c, i]);
+  if (secili.length < 2) return;
+  hamle++; const [x, y] = secili; secili = [];
+  if (x[1] === y[1]) {
+    x[0].classList.add('buldu'); y[0].classList.add('buldu'); YB.ses.guzel(); bulunan++;
+    YB.bildir(YB.metin((c.foto && c.foto.not) || SOZ[bulunan - 1]));
+    if (bulunan === 6) setTimeout(() => { YB.bitir(2); $('sonYazi').textContent = `${hamle} hamlede tamamladın. Bizi de böyle hiç unutma.`; $('son').showModal(); YB.ses.kazan(); YB.konfeti(); }, 900);
+  } else {
+    kilit = true;
+    setTimeout(() => { for (const [k, , n] of [x, y]) { k.classList.remove('acik'); k.setAttribute('aria-label', `${n + 1}. kart, kapalı`); } kilit = false; }, 950);
+  }
+}
+$('tekrar').onclick = () => { $('son').close(); kur(); };
+kur();
+</script>
+</body>
+</html>

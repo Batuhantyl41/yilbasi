@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6b0f26">
+<title>Hoş geldin</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#b01c3c;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}
+main{position:relative;z-index:1}
+h1{font-size:clamp(2.6rem,9vw,5.4rem)}
+main p{margin:14px auto 0;max-width:34ch;font-size:1.15rem}
+.kutu{background:none;border:0;padding:0;margin:26px auto 0;display:block;color:inherit}
+.kutu svg{width:min(300px,68vw,46vh);display:block;margin:auto;overflow:visible}
+.kutu span{display:inline-block;margin-top:18px}
+.kapak{transform-origin:20% 100%;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
+.kutu:hover .kapak{transform:rotate(-4deg) translateY(-4px)}
+.isik{opacity:0;transition:opacity .6s}
+.acik .kapak,.acik:hover .kapak{transform:rotate(-38deg) translate(-40px,-70px)}
+.acik .isik{opacity:1}
+/* Tema: kadife perdeler karlı bir geceye açılıyor */
+body{background:radial-gradient(60% 55% at 50% 48%,#4f86c6,#24508f 55%,#0f2350);overflow:hidden}
+.tepeler{position:fixed;left:0;right:0;bottom:0;width:100%;height:34vh;overflow:visible}
+h1,main p{text-shadow:0 2px 14px rgba(8,22,56,.65)}
+.kadife{position:fixed;top:0;bottom:0;width:52vw;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,#5c0a1e 0,#a5183a 26px,#c4274b 40px,#7c1029 62px,#5c0a1e 74px);box-shadow:0 0 50px rgba(0,0,0,.6);animation:perdeSol 2.2s .3s cubic-bezier(.6,0,.2,1) both}
+.kadife::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,#ffd166 0 6px,#d99a26 6px 10px)}
+.kadife.sol{left:0;transform-origin:0 0}.kadife.sag{right:0;transform-origin:100% 0;animation-name:perdeSag}
+@keyframes perdeSol{from{transform:none}to{transform:scaleX(.24)}}
+@keyframes perdeSag{from{transform:none}to{transform:scaleX(.24)}}
+@media(max-width:700px){.kadife{animation-name:perdeDar!important}@keyframes perdeDar{to{transform:scaleX(.1)}}}
+@media(prefers-reduced-motion:reduce){.kadife{transform:scaleX(.1)}}
+</style>
+</head>
+<body>
+<svg class="tepeler" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="#8fb4dd" d="M-400 300V150Q0 40 300 130T800 100 1600 130V300z"/>
+  <g id="camlar"></g>
+  <path fill="#c9def3" d="M-400 300V200Q100 120 480 200T1100 170 1600 200V300z"/>
+  <path fill="#f6fbff" d="M-400 300V255Q200 190 620 245T1600 235V300z"/>
+</svg>
+<div class="kadife sol" aria-hidden="true"></div><div class="kadife sag" aria-hidden="true"></div>
+<main>
+  <h1 id="baslik"></h1>
+  <p>Bu kutunun içinde sana hazırladığım küçük bir yılbaşı var.</p>
+  <button class="kutu" id="kutu" type="button">
+    <svg viewBox="0 0 300 270" aria-hidden="true">
+      <path class="isik" d="M60 110 0-40H300L240 110z" fill="#ffd166" fill-opacity=".45"/>
+      <path fill="#1f7a4d" d="M40 105H260V265H40z"/><path fill="#196540" d="M200 105h60v160h-60z"/>
+      <g fill="#fff6e6" fill-opacity=".85"><circle cx="75" cy="145" r="7"/><circle cx="105" cy="195" r="7"/><circle cx="72" cy="235" r="7"/><circle cx="198" cy="150" r="7"/><circle cx="228" cy="200" r="7"/><circle cx="195" cy="240" r="7"/></g>
+      <path fill="#ffd166" d="M132 105h36v160h-36z"/>
+      <g class="kapak"><path fill="#2a9560" d="M26 66H274V110H26z"/><path fill="#ffd166" d="M132 66h36v44h-36z"/>
+      <path fill="#d3e6f7" d="M22 72q-2-18 16-18h224q18 0 16 18-4 16-14 4-8-8-16 6-10 14-20-2-10-10-20 0-12 14-22-2-12-8-24 0-12 10-24 0-12-10-24 2-10 16-22 0-10-10-20 2-10 14-20-2-8-12-16 0-10 10-14-6z"/><path fill="#fff" d="M22 68q-2-18 16-18h224q18 0 16 18-4 14-14 3-8-8-16 5-10 13-20-2-10-9-20 0-12 13-22-2-12-7-24 0-12 9-24 0-12-9-24 2-10 14-22 0-10-9-20 2-10 12-20-2-8-11-16 0-10 9-14-6z"/>
+      <path fill="#ffd166" d="M150 66C95 70 60 40 82 16s62 12 68 50C156 28 196-8 218 16s-13 54-68 50z"/><path fill="#e0a92e" d="M146 60C115 58 88 42 97 30s36 8 49 30zM154 60c31-2 58-18 49-30s-36 8-49 30z"/></g>
+    </svg>
+    <span class="dugme">Kutuyu aç</span>
+  </button>
+</main>
+<script>
+document.getElementById('baslik').textContent = YB.metin('Mutlu yıllar, {ad}');
+// Tepelerdeki karlı çamlar: x, taban, boy
+document.getElementById('camlar').innerHTML = [[150, 170, 1], [215, 175, .75], [330, 185, 1.1], [410, 190, .7], [790, 185, .75], [870, 180, 1.15], [985, 175, .8], [1060, 175, 1]].map(([x, y, b]) =>
+  `<g transform="translate(${x} ${y}) scale(${b})"><path fill="#1d5a55" d="M0-120 28-72H16L38-34H22L46 10H-46L-22-34H-38L-16-72H-28z"/><path fill="#f6fbff" d="M0-120 17-91Q8-84 0-92-8-84-17-91zM22-62 38-34Q26-28 16-38zM-22-62-38-34Q-26-28-16-38zM29-21 46 10Q32 16 20 4zM-29-21-46 10Q-32 16-20 4z"/></g>`).join('');
+YB.karYagisi({ adet: 130 });
+const kutu = document.getElementById('kutu');
+kutu.onclick = () => {
+  if (kutu.classList.contains('acik')) return;
+  kutu.classList.add('acik'); YB.kabuk('muzik-baslat'); YB.ses.kazan(); YB.konfeti();
+  setTimeout(() => location.href = 'agac.html', YB.az ? 300 : 1700);
+};
+</script>
+</body>
+</html>

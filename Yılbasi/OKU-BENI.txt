@@ -1,0 +1,33 @@
+YILBAŞI SİTESİ - KISA REHBER
+
+AÇMAK: index.html dosyasına çift tıkla.
+
+1) İSİM, MEKTUP, SORULAR, HEDİYE SAYISI
+   ayarlar.js dosyasına sağ tıkla > Birlikte aç > Not Defteri.
+   Değiştir, kaydet, sayfayı yenile.
+
+2) MÜZİK
+   Şarkının mp3 dosyasını "muzik" klasörüne "sarki.mp3" adıyla koy.
+   Ya da sağ alttaki "Müzik odası"nı aç, dosyaları içine sürükle
+   (birden fazla olur, yalnızca o tarayıcıda hatırlanır).
+   Odadan eklenen şarkılarda bütün ses efektleri çalışır,
+   klasördeki şarkıda yalnızca hız ayarı çalışır.
+   Şarkı koymasan da sitenin kendi 7 parçası çalar.
+   Plağı elinle çevirirsen şarkı ileri geri sarar.
+
+3) FOTOĞRAFLAR
+   "fotograflar" klasörüne 1.jpg, 2.jpg, 3.jpg ... diye koy (en fazla 12).
+   jpg, png ve webp olur. iPhone'un HEIC dosyaları olmaz, jpg'ye çevir.
+   Kareye yakın fotoğraflar en güzel görünür.
+
+4) BOŞ SÜS
+   4. süs ("Yakında") bilerek boş, finali kilitlemez.
+   Dosyası: sayfalar/4-kazi-kazan.html
+
+5) HEDİYELER
+   Paketlerin üzerine 1'den başlayarak numara yapıştır.
+   Çarkta hangi numara çıkarsa o paketi açar.
+
+6) VERMEDEN ÖNCE
+   Denedikten sonra ağaç sayfasının en altındaki
+   "Bütün oyunları sıfırla" yazısına iki kez bas.

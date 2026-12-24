@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sana bir yılbaşı ağacı</title>
+<meta name="claude:search" content="Türkçe yılbaşı sürprizi sitesi: süslerinin içinde mini oyunlar saklı bir çam ağacı, uyuyan bir aslan, pikaplı müzik odası ve sonda bir mektup. Oyunlar: çarkıfelek, hafıza, kalp yağmuru, test, ritim, kızak, takımyıldız çizme. A New Year gift website with mini games.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%231f7a4d' d='M32 4 50 28H42L56 48H36V60H28V48H8L22 28H14z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="kaynak/fontlar.css">
+<link rel="stylesheet" href="kaynak/muzik.css">
+</head>
+<body>
+<iframe id="sahne" title="Yılbaşı oyunları" allow="autoplay"></iframe>
+
+<section class="oda" id="oda" aria-label="Müzik odası" inert>
+  <canvas id="gorsel" aria-hidden="true"></canvas>
+  <button id="odaKapat" type="button" aria-label="Müzik odasını kapat">×</button>
+  <div class="oda-ic">
+    <div class="pikap">
+      <div class="tabla"><div id="plak" title="Çevir: şarkıyı sar. Dokun: çal ya da durdur."><div id="etiket"></div></div></div>
+      <div class="kol" aria-hidden="true"><div id="kol"></div></div>
+      <button id="odaAslan" type="button" aria-label="Aslanı kükret"></button>
+    </div>
+    <div class="panel">
+      <h2 id="oAd"></h2><p id="oAlt"></p>
+      <input id="serit" type="range" min="0" max="1000" value="0" aria-label="Şarkının neresinde">
+      <div class="sureler"><span id="gecen">0:00</span><span id="toplam"></span></div>
+      <div class="tuslar">
+        <button id="karistir" type="button" aria-label="Karışık çal"><svg class="cizgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.500l9 10H21M18 14l3 3-3 3M3 17h3.500l2.500-2.800M13 9.800L15.500 7H21M18 4l3 3-3 3"/></svg></button>
+        <button id="onceki" type="button" aria-label="Önceki şarkı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4v16L9 12zM5 4h3v16H5z"/></svg></button>
+        <button id="oynat2" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ikon2"/></svg></button>
+        <button id="sonraki2" type="button" aria-label="Sonraki şarkı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l10-8zM16 4h3v16h-3z"/></svg></button>
+        <button id="tekrarla" type="button"><svg class="cizgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M4 11V8a3 3 0 0 1 3-3h13M7 22l-3-3 3-3M20 13v3a3 3 0 0 1-3 3H4M11 10.500l1.500-1v5.500"/></svg></button>
+      </div>
+      <div class="sekmeler" role="tablist" aria-label="Müzik ayarları">
+        <button type="button" role="tab" aria-selected="true" aria-controls="s1">Şarkılar</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="s2" tabindex="-1">Ses</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="s3" tabindex="-1">Ortam</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="s4" tabindex="-1">Işıklar</button>
+      </div>
+      <div class="icerik">
+        <div id="s1" role="tabpanel" aria-label="Şarkılar"><ul id="liste"></ul><label class="ekle">Şarkı ekle ya da dosyaları buraya bırak<input id="dosya" type="file" accept="audio/*" multiple></label></div>
+        <div id="s2" role="tabpanel" aria-label="Ses" hidden>
+          <p class="bilgi" id="efektNot">Bu şarkı klasörden çaldığı için yalnızca hızı değişir. "Şarkı ekle" ile listeye alırsan bütün efektler çalışır.</p>
+          <div id="calgiKap"><h3>Çalgı</h3><div class="secim" id="calgiSec"></div></div>
+          <h3>Nerede çalıyor?</h3><div class="secim" id="havaSec"></div>
+          <h3>Ayar</h3>
+          <label class="ayar"><span>Bas</span><input id="eq-bas" type="range" min="-12" max="12" value="0"></label>
+          <label class="ayar"><span>Orta</span><input id="eq-orta" type="range" min="-12" max="12" value="0"></label>
+          <label class="ayar"><span>Tiz</span><input id="eq-tiz" type="range" min="-12" max="12" value="0"></label>
+          <label class="ayar"><span>Hız</span><input id="hiz" type="range" min=".7" max="1.3" step=".05" value="1"><span id="hizYazi">1,00×</span></label>
+        </div>
+        <div id="s3" role="tabpanel" aria-label="Ortam" hidden><h3>Odanın sesi</h3><div id="ortamlar"></div></div>
+        <div id="s4" role="tabpanel" aria-label="Işıklar" hidden><h3>Arkada ne dans etsin?</h3><div class="secim" id="gorselSec"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="calar" id="calar" role="group" aria-label="Müzik çalar">
+  <button id="miniPlakDugme" type="button" aria-label="Müzik odasını aç ya da kapat"><span id="miniPlak"></span></button>
+  <button id="oynat" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ikon"/></svg></button>
+  <button id="sonraki" type="button" aria-label="Sonraki şarkı"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16l10-8zM16 4h3v16h-3z"/></svg></button>
+  <span class="ad" id="ad" aria-live="polite"></span>
+  <canvas id="mini" aria-hidden="true"></canvas>
+  <input class="ses" id="ses" type="range" min="0" max="100" value="70" aria-label="Ses seviyesi">
+  <button id="odaAc" type="button" aria-expanded="false" aria-controls="oda"><span id="odaYazi">Müzik odası</span></button>
+</div>
+<div class="duyuru" id="duyuru" role="status"></div>
+<script src="ayarlar.js"></script>
+<script src="kaynak/aslan.js"></script>
+<script src="kaynak/besteler.js"></script>
+<script src="kaynak/muzik.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8c2a5e">
+<title>Kalp yağmuru</title>
+<link rel="stylesheet" href="../kaynak/fontlar.css">
+<link rel="stylesheet" href="../kaynak/ortak.css">
+<script src="../ayarlar.js"></script>
+<script src="../kaynak/ortak.js"></script>
+<style>
+body{--zemin:#a92e60;display:flex;flex-direction:column;height:100vh;min-height:520px}
+.oyun{flex:1;width:100%;display:flex;flex-direction:column;padding-bottom:20px;min-height:0}
+.bas{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.skor{display:flex;gap:22px;font-size:1.05rem}.skor b{font:700 1.8rem var(--el);display:inline-block;min-width:2ch;text-align:right;color:#ffd166}
+.alan{position:relative;flex:1;min-height:300px;margin-top:14px;border-radius:22px;overflow:hidden;background:linear-gradient(#262c66,#7a4f9c 70%,#e58aa8)}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.perde{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;background:rgba(38,12,50,.55)}
+.perde h2{font-size:2.2rem}.perde p{max-width:38ch;margin:12px 0 20px}
+/* Tema: bulutların üstünde gün batımı */
+body{background:radial-gradient(22vw 13vh at 8% 100%,#ffe3ec 98%,transparent),radial-gradient(26vw 17vh at 34% 104%,#ffd3e0 98%,transparent),radial-gradient(24vw 14vh at 63% 102%,#ffe3ec 98%,transparent),radial-gradient(24vw 18vh at 92% 104%,#ffd3e0 98%,transparent),linear-gradient(#4b2a7c,#a8387a 55%,#e5718f) fixed}
+.oyun,.ust{z-index:1;position:relative}
+.alan{border:6px solid #fff;box-shadow:0 16px 40px rgba(70,10,60,.4)}
+</style>
+</head>
+<body>
+<header class="ust"><a href="agac.html">← Ağaca dön</a></header>
+<main class="oyun">
+  <div class="bas"><h1>Kalp yağmuru</h1><div class="skor"><span>Puan <b id="puan">0</b> / <span id="hedef"></span></span><span>Süre <b id="sure"></b></span></div></div>
+  <div class="alan" id="alan"><canvas id="c" aria-label="Düşenleri şapkayla yakalama oyunu"></canvas>
+    <div class="perde" id="perde"><h2 id="pb">Şapkayı tut!</h2><p id="py">Parmağınla, fareyle ya da ok tuşlarıyla şapkayı oynat. Kalp 1, yıldız 2, hediye 3 puan. Buz sarkıtlarından kaç, 2 puan götürürler.</p><button class="dugme" id="basla" type="button">Başla</button></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), c = $('c'), x = c.getContext('2d'), HEDEF = YB.A.yakalaHedef, SURE = YB.A.yakalaSure;
+$('hedef').textContent = HEDEF; $('sure').textContent = SURE;
+const PUAN = { kalp: 1, yildiz: 2, hediye: 3, buz: -2 }, resim = {};
+for (const m in PUAN) { resim[m] = new Image(); resim[m].src = 'data:image/svg+xml,' + encodeURIComponent(YB.motif(m)); }
+let G = 0, Y = 0, sx = 0, hx = 0, puan = 0, kalan = SURE, dusen = [], yazi = [], sonraki = 0, oynuyor = false, onceki = 0, tus = 0, bitti = false;
+function boy() { const o = Math.min(devicePixelRatio || 1, 2), r = $('alan').getBoundingClientRect(); G = r.width; Y = r.height; c.width = G * o; c.height = Y * o; x.setTransform(o, 0, 0, o, 0, 0); hx = sx = Math.min(sx || G / 2, G); ciz(); }
+function sapka() {
+  const y = Y - 26; x.save(); x.translate(sx, y);
+  x.fillStyle = '#c2213f'; x.beginPath(); x.moveTo(-42, -34); x.quadraticCurveTo(-36, 16, 6, 18); x.quadraticCurveTo(38, 12, 42, -34); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(8, 16, 9, 0, 7); x.fill();
+  x.beginPath(); x.roundRect(-50, -46, 100, 18, 9); x.fill(); x.restore();
+}
+function ciz() {
+  x.clearRect(0, 0, G, Y);
+  for (const d of dusen) { x.save(); x.translate(d.x, d.y); x.rotate(Math.sin(d.y / 60 + d.f) * .25); x.drawImage(resim[d.m], -21, -21, 42, 42); x.restore(); }
+  sapka();
+  x.font = '700 24px Karla,sans-serif'; x.textAlign = 'center';
+  for (const y of yazi) { x.globalAlpha = Math.max(0, y.o); x.fillStyle = y.p > 0 ? '#ffd166' : '#bfe6ff'; x.fillText((y.p > 0 ? '+' : '−') + Math.abs(y.p), y.x, y.y); } x.globalAlpha = 1;
+}
+function kare(t) {
+  if (!oynuyor) return;
+  const dt = Math.min(.05, (t - onceki) / 1000 || 0); onceki = t; kalan -= dt; sonraki -= dt;
+  if (tus) hx = Math.max(45, Math.min(G - 45, hx + tus * 620 * dt));
+  sx += (hx - sx) * Math.min(1, dt * 18);
+  if (sonraki <= 0) {
+    const z = Math.random(), gecen = SURE - kalan;
+    dusen.push({ m: z < .5 ? 'kalp' : z < .7 ? 'yildiz' : z < .82 ? 'hediye' : 'buz', x: 30 + Math.random() * (G - 60), y: -30, h: Y * (.3 + Math.random() * .12 + gecen * .003), f: Math.random() * 6 });
+    sonraki = .62 - Math.min(.2, gecen * .006);
+  }
+  dusen = dusen.filter(d => {
+    d.y += d.h * dt;
+    if (d.y > Y - 78 && d.y < Y - 34 && Math.abs(d.x - sx) < 56) {
+      const p = PUAN[d.m]; puan = Math.max(0, puan + p); yazi.push({ x: d.x, y: Y - 90, p, o: 1 }); p > 0 ? YB.ses.guzel() : YB.ses.yanlis(); return false;
+    }
+    return d.y < Y + 40;
+  });
+  yazi = yazi.filter(y => (y.y -= 50 * dt, y.o -= dt * 1.4) > 0);
+  $('puan').textContent = puan; $('sure').textContent = Math.max(0, Math.ceil(kalan)); ciz();
+  if (puan >= HEDEF) son(true); else if (kalan <= 0) son(false); else requestAnimationFrame(kare);
+}
+function son(kazandi) {
+  oynuyor = false; bitti = kazandi; $('perde').hidden = false;
+  $('pb').textContent = kazandi ? 'Şapka doldu!' : 'Az kaldı!';
+  $('py').textContent = kazandi ? 'Hepsini yakaladın. Benimkini zaten çoktan yakalamıştın.' : `${puan} puan topladın, ${HEDEF - puan} puan daha lazım. Bir daha dene, bu sefer olacak.`;
+  $('basla').textContent = kazandi ? 'Süsü yak' : 'Tekrar dene';
+  if (kazandi) { YB.bitir(3); YB.ses.kazan(); YB.konfeti(); }
+}
+$('basla').onclick = () => {
+  if (bitti) { location.href = 'agac.html'; return; }
+  puan = 0; kalan = SURE; dusen = []; yazi = []; sonraki = 0; onceki = performance.now(); $('perde').hidden = true; oynuyor = true; requestAnimationFrame(kare);
+};
+$('alan').addEventListener('pointermove', e => { hx = Math.max(45, Math.min(G - 45, e.clientX - $('alan').getBoundingClientRect().left)); });
+$('alan').addEventListener('pointerdown', e => { if (oynuyor) hx = Math.max(45, Math.min(G - 45, e.clientX - $('alan').getBoundingClientRect().left)); });
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') tus = -1; if (e.key === 'ArrowRight') tus = 1; });
+addEventListener('keyup', e => { if (e.key.startsWith('Arrow')) tus = 0; });
+addEventListener('resize', boy); boy();
+YB.parca({ adet: 26, sekil: 'kalp', renkler: ['#ffd3df', '#ff9dbb'], yon: -1, boyut: [4, 11], hiz: .6, opak: .5 });
+</script>
+</body>
+</html>
